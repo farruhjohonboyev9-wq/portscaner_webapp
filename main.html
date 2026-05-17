@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Dashboard</title>
+
+</head>
+
+<body>
+
+<header>
+    ⚡ CYBER SECURITY DASHBOARD
+</header>
+
+<div class="scan-box">
+    <input type="text" id="ip" placeholder="Enter target IP">
+    <button onclick="startScan()">START SCAN</button>
+</div>
+
+<div class="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div class="terminal" id="terminal">
+    <p>[SYSTEM] Waiting for scan...</p>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>PORT</th>
+                <th>SERVICE</th>
+                <th>STATUS</th>
+            </tr>
+        </thead>
+
+        <tbody id="results">
+        </tbody>
+    </table>
+</div>
+
+
+<style>
+    body{
+    margin:0;
+    background:#050608;
+    color:#00ff66;
+    font-family:monospace;
+}
+
+/* HEADER */
+header{
+    text-align:center;
+    padding:20px;
+    font-size:28px;
+    text-shadow:0 0 10px #00ff66;
+}
+
+/* INPUT */
+.scan-box{
+    text-align:center;
+    margin-top:20px;
+}
+
+input{
+    width:300px;
+    padding:12px;
+    background:black;
+    border:1px solid #00ff66;
+    color:#00ff66;
+}
+
+button{
+    padding:12px 20px;
+    background:#00ff66;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#00cc55;
+}
+
+/* PROGRESS BAR */
+.progress-container{
+    width:80%;
+    margin:20px auto;
+    background:#111;
+    height:10px;
+}
+
+#progress-bar{
+    width:0%;
+    height:100%;
+    background:#00ff66;
+    transition:0.3s;
+}
+
+/* TERMINAL */
+.terminal{
+    width:80%;
+    height:200px;
+    margin:20px auto;
+    background:#0b0f14;
+    border:1px solid #00ff66;
+    padding:10px;
+    overflow-y:auto;
+    box-shadow:0 0 10px #00ff66;
+}
+
+/* TABLE */
+.table-container{
+    width:80%;
+    margin:20px auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    border:1px solid #00ff66;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#111;
+}
+</style>
+
+<script>
+    const terminal = document.getElementById("terminal");
+const results = document.getElementById("results");
+const progressBar = document.getElementById("progress-bar");
+
+function log(message){
+    terminal.innerHTML += `<p>${message}</p>`;
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+async function startScan(){
+
+    results.innerHTML = "";
+    terminal.innerHTML = "";
+
+    const ip = document.getElementById("ip").value;
+
+    log("[+] Starting scan...");
+    progressBar.style.width = "20%";
+
+    const response = await fetch(
+        `http://127.0.0.1:8000/scan?ip=${ip}`
+    );
+
+    log("[+] Connecting to backend...");
+    progressBar.style.width = "50%";
+
+    const data = await response.json();
+
+    log("[+] Analyzing ports...");
+    progressBar.style.width = "80%";
+
+    data.open_ports.forEach(port => {
+
+        let service = "UNKNOWN";
+
+        if(port == 80) service = "HTTP";
+        if(port == 443) service = "HTTPS";
+        if(port == 22) service = "SSH";
+        if(port == 21) service = "FTP";
+
+        log(`[OPEN] Port ${port}`);
+
+        results.innerHTML += `
+            <tr>
+                <td>${port}</td>
+                <td>${service}</td>
+                <td>OPEN</td>
+            </tr>
+        `;
+    });
+
+    progressBar.style.width = "100%";
+    log("[+] Scan completed.");
+}
+</script>
+</body>
+</html>
